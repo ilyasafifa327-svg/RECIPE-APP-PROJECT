@@ -1,0 +1,12 @@
+import React,{useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {filterByArea,listAreas} from '../services/mealApi';
+
+const photos={Breakfast:'photo-1533089860892-a7c6f0a88666',Dessert:'photo-1551024506-0bccd828d307',Seafood:'photo-1559847844-5315695dadae',Chicken:'photo-1532550907401-a500c9a57435',Vegetarian:'photo-1512621776951-a57141f2eefd',Pasta:'photo-1473093295043-cdd812d0e601'};
+const cuisineInfo={Indian:{photo:'photo-1585937421612-70a008356fbe',description:'Fragrant spices, regional classics and rooted traditions.'},Afghan:{photo:'photo-1601050690597-df0568f70950',description:'Slow-cooked meats, rice dishes and warm aromatic flavours.'},Bangladeshi:{photo:'photo-1596797038530-2c107229654b',description:'Rice-led comfort food, fresh fish and vibrant spices.'},Chinese:{photo:'photo-1563245372-f21724e3856d',description:'Wok-fired textures, balanced sauces and regional variety.'}};
+
+export default function Categories(){
+ const [cuisines,setCuisines]=useState([]);
+ useEffect(()=>{let live=true;(async()=>{try{const areas=await listAreas();const supported=(areas.data.meals||[]).map(a=>a.strArea).filter(name=>cuisineInfo[name]);const available=[];for(const name of supported){try{const r=await filterByArea(name);const count=(r.data.meals||[]).length;if(count>0)available.push({...cuisineInfo[name],name,count})}catch{}}if(live)setCuisines(available)}catch{if(live)setCuisines([])}})();return()=>{live=false}},[]);
+ return <div className="page"><header className="pagehead"><div><small>Browse the world</small><h1>Categories & <em>Cuisines</em></h1></div></header><h2 className="subhead">Meal categories</h2><div className="circle-grid">{Object.entries(photos).map(([name,key])=><Link className="circlecat" to={`/recipes?category=${name}`} key={name}><img src={`https://images.unsplash.com/${key}?auto=format&fit=crop&w=500&q=85`} alt={name}/><b>{name}</b></Link>)}</div><h2 className="subhead">World cuisines</h2><div className="cuisine-grid final-cuisines">{cuisines.map(cuisine=><article className="cuisine-card" key={cuisine.name}><img src={`https://images.unsplash.com/${cuisine.photo}?auto=format&fit=crop&w=900&q=88`} alt={`${cuisine.name} cuisine`} loading="lazy"/><div><small>{cuisine.count} matching recipes</small><h3>{cuisine.name}</h3><p>{cuisine.description}</p><Link to={`/recipes?area=${cuisine.name}`}>Explore {cuisine.name}</Link></div></article>)}</div></div>;
+}

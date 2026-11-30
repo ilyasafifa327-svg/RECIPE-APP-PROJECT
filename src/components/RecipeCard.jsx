@@ -1,0 +1,5 @@
+import React from 'react';
+import {Link} from 'react-router-dom';
+import {Heart,Clock} from 'lucide-react';
+import {useApp} from '../context/AppContext';
+export default function RecipeCard({recipe,large=false}){const {favorites,toggleFavorite}=useApp();const saved=favorites.some(x=>x.idMeal===recipe.idMeal);const fallback='https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85';return <article className={`recipe-card ${large?'large':''}`}><Link to={`/recipe/${recipe.idMeal}`}><img src={recipe.strMealThumb||fallback} alt={recipe.strMeal} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=fallback}}/><span className="overlay"><small>{recipe.strArea||'World kitchen'} · {recipe.strCategory||'Recipe'}</small><h3>{recipe.strMeal}</h3><span><Clock size={14}/> 30 min</span><b className="view-recipe">View Recipe</b></span></Link><button className={`heart ${saved?'saved':''}`} onClick={()=>toggleFavorite(recipe)} aria-label={saved?'Remove from favorites':'Add to favorites'}><Heart fill={saved?'currentColor':'none'}/></button></article>}
